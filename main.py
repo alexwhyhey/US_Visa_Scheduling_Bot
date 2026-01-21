@@ -14,11 +14,12 @@ from telegram.ext import ApplicationBuilder
 logging.basicConfig(filename="main.log", level=logging.INFO)
 logger = logging.getLogger(__name__)
 
+current_task = None
 load_dotenv(dotenv_path=Path(__file__).resolve().parent / '.env')
 service = Service(getenv("DRIVER_PATH"))
-check = True
 #driver = webdriver.Chrome(service=service)
 logger.info("Module 'main.py' is ready.")
+
 
 def availability_messages_converter(text: str) -> str:
 
@@ -34,6 +35,7 @@ def availability_messages_converter(text: str) -> str:
         case _:
             return "Неизвестный ответ по доступности записи на визу."
 
+
 async def processing_avialability_check():
     logger.info("Function 'processing_avialability_check' started.")
     
@@ -47,32 +49,44 @@ async def processing_avialability_check():
         converted_message = availability_messages_converter(message)
         logger.info(f"Converted message: {converted_message}")
 
-        res = send_message(tg_bot_token, chat_id, f"{i+1} | 8\n\n{converted_message}", False if "!!!" in converted_message else True)
+        res = send_message(tg_bot_token, chat_id, f"{i+1} | 36\n\n{converted_message}", False if "!!!" in converted_message else True)
         logger.info(f"Message sent result: {res}")
 
         driver.quit()
         logger.info("WebDriver session ended.")
 
-        if i != 8 and check:
+        if i != 36:
             await asyncio.sleep(60*30)
             i += 1
 
         else:
-            logger.info("Availability check process completed or stopped by user.")
+            logger.info("Availability check process completed")
             break
 
+
 async def start_check_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
+    global current_task
+    if current_task and not current_task.done():
+        await update.message.reply_text("Проверка уже запущена!")
+        logger.info("Availability check process is already running.")
+        return
     await update.message.reply_text("Проверка доступности записи на визу США запущена!")
-    check = True
     logger.info("Starting availability check process from Telegram command.")
 
-    asyncio.create_task(processing_avialability_check())
+    current_task = asyncio.create_task(processing_avialability_check())
+    logger.info("Availability check task created.")
 
 
 async def stop_check_command(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    await update.message.reply_text("Проверка доступности записи на визу США остановлена!")
-    check = False
-    logger.info("Stopping availability check process from Telegram command.")
+    global current_task
+    if current_task and not current_task.done():
+        current_task.cancel()
+        await update.message.reply_text("Проверка доступности записи на визу США остановлена!")
+        logger.info("Stopping availability check process from Telegram command.")
+        return
+    else:
+        await update.message.reply_text("Проверка не была запущена.")
+        logger.info("No availability check process was running to stop.")
 
 
 def main():
@@ -93,23 +107,9 @@ def main():
     app.run_polling()
     logger.info("Telegram bot is polling for updates.")
 
+
+
+
+
 if __name__ == "__main__":
     main()
-
-"""
-for i in range(8):
-
-    if is_any_appointment_available(driver):
-        #send_message(tg_bot_token, chat_id, "!!! Есть запись на визу!!! Срочно проверь!!!", "false")
-        break
-    else:
-        #send_message(tg_bot_token, chat_id, f"Попытка {i+1}/8: Записи нет.", "true")
-        print(f"Попытка {i+1}/8: Записи нет.")
-
-
-    if i != 8:
-        sleep(60*30)
-        i += 1
-    else:
-        break
-"""
