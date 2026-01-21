@@ -47,7 +47,7 @@ async def processing_avialability_check():
         converted_message = availability_messages_converter(message)
         logger.info(f"Converted message: {converted_message}")
 
-        res = send_message(tg_bot_token, chat_id, f"{i+1} | 8\n\n{converted_message}", True if "!!!" in converted_message else False)
+        res = send_message(tg_bot_token, chat_id, f"{i+1} | 8\n\n{converted_message}", False if "!!!" in converted_message else True)
         logger.info(f"Message sent result: {res}")
 
         driver.quit()
