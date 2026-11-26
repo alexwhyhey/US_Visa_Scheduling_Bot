@@ -1,38 +1,46 @@
-# The Telegram Bot For Seeking An Available Appointment (US Visa Applying)
+# US Visa Appointment Availability Bot
 
+## Getting Started
 
-> [!NOTE]
-> This repository contains the outdated version 1.0. A newer version 2.0 is now available and does not require ChromeDriver installed.
+1. Create a `.env` file in the project directory.
+2. Install the dependencies:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Start the Telegram bot:
+   ```bash
+   python bot.py
+   ```
+4. Start the appointment availability checker:
+   ```bash
+   python main.py
+   ```
 
-### Steps you should take before run this code:
-1. Download Chrome AND ChromeDriver. They should have matching version
-2. Create ".env" file in directory where "main.py" file is stored
-3. Fill in ".env" file with essential credentials
+## Environment Variables
 
-### Essential credentials:
-- SCHEDULER_LOGIN
-- SCHEDULER_PASSWORD
-- GROUP_ID
-- USER_ID
-- TELEGRAM_CHAT_ID
-- TELEGRAM_BOT_TOKEN
-- DRIVER_PATH
+The `.env` file must define the following variables:
 
-### Example of ```.env``` file:
-```
-# ais.usvisa-info.com data
-SCHEDULER_LOGIN=login@example.com 
-SCHEDULER_PASSWORD=secure_password
-GROUP_ID=12345
-USER_ID=123456789
-# end
+- `email`
+- `password`
+- `user_code`
+- `consule_point_code`
+- `BOT_TOKEN`
+- `CHAT_ID`
 
-# assistent data. Do not know why I add function for calling assistent...
-TELEGRAM_CHAT_ID=0123456789
-# end
+## bot.py
 
-TELEGRAM_BOT_TOKEN=0000:telegram_bot_token_from_father_bot
-DRIVER_PATH=/path/to/chromedriver
-```
+The `bot.py` service listens for POST requests on port `5000` and:
 
-That's all. Enjoy!
+1. Receives JSON data in the format `[{"date": "..."}]`.
+2. Compares the received date with the date stored in the project file.
+3. Checks whether the date is in 2027 or earlier.
+4. Sends a Telegram notification when the received date is newer and within the configured date range.
+
+## main.py
+
+The `main.py` process:
+
+1. Initializes a session.
+2. Sends requests repeatedly to check available appointment dates using the cookies and CSRF token obtained during initialization.
+3. Sends the available dates to port `5000` as JSON in the format `[{"date": "..."}]`.
+4. Clears the session and starts initialization again if an error occurs.

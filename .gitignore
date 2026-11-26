@@ -1,7 +1,9 @@
-*.log
-.env
-.venv/
+.pytest_cache/
 __pycache__/
+.venv/
+.env
+.idea/
+steps
 .vscode/
 .DS_Store
-.idea/
+*.log
