@@ -1,5 +1,9 @@
 # The Telegram Bot For Seeking An Available Appointment (US Visa Applying)
 
+
+> [!NOTE]
+> This repository contains the outdated version 1.0. A newer version 2.0 is now available and does not require ChromeDriver installed.
+
 ### Steps you should take before run this code:
 1. Download Chrome AND ChromeDriver. They should have matching version
 2. Create ".env" file in directory where "main.py" file is stored
